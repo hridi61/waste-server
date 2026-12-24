@@ -6,6 +6,7 @@ import requestRoutes from "./request.routes";
 import operatorRequestRoutes from "./operatorRequest.routes";
 import paymentRoutes from "./payment.routes";
 import recyclingRoutes from "./recycling.routes";
+import statsRoutes from "./stats.routes";
 
 const router = Router();
 router.use("/categories", categoryRoutes);
@@ -15,5 +16,7 @@ router.use("/requests", requestRoutes);
 router.use("/operator-requests", operatorRequestRoutes);
 router.use("/payments", paymentRoutes);
 router.use("/recycling", recyclingRoutes);
+
+router.use("/stats", statsRoutes);
 
 export default router;
