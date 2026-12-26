@@ -36,31 +36,36 @@ export const chat = asyncHandler(async (req: any, res: any) => {
     "gemini-flash-lite-latest",
   ];
 
-  // একটা model ব্যস্ত বা না পাওয়া গেলে পরেরটা চেষ্টা করবে
+  // একটা model ব্যস্ত বা দেরি করলে পরেরটা চেষ্টা করবে
   for (const model of models) {
-    const r = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM }] },
-          contents,
-          generationConfig: { maxOutputTokens: 2000 },
-        }),
+    try {
+      const r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+          signal: AbortSignal.timeout(15000),
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM }] },
+            contents,
+            generationConfig: { maxOutputTokens: 2000 },
+          }),
+        }
+      );
+
+      if (r.ok) {
+        const data: any = await r.json();
+        const reply =
+          data?.candidates?.[0]?.content?.parts?.map((p: any) => p.text).join("") ||
+          "দুঃখিত, উত্তর তৈরি করা যায়নি।";
+        return res.json({ success: true, reply });
       }
-    );
 
-    if (r.ok) {
-      const data: any = await r.json();
-      const reply =
-        data?.candidates?.[0]?.content?.parts?.map((p: any) => p.text).join("") ||
-        "দুঃখিত, উত্তর তৈরি করা যায়নি।";
-      return res.json({ success: true, reply });
+      console.error("Gemini error:", model, r.status, await r.text());
+      if (![404, 429, 500, 503].includes(r.status)) break;
+    } catch {
+      console.warn("Gemini timeout:", model);
     }
-
-    console.error("Gemini error:", model, r.status, await r.text());
-    if (![404, 429, 503].includes(r.status)) break;
   }
 
   return res
