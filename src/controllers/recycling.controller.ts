@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { CollectionRequest } from "../models/CollectionRequest";
 import { Notification } from "../models/Notification";
+import { RecyclingCenter } from "../models/RecyclingCenter";
 import { asyncHandler } from "../utils/asyncHandler";
 
 const fail = (message: string, status = 400) =>
@@ -32,6 +33,8 @@ const itemZod = z.object({
 export const processItem = asyncHandler(async (req: any, res: any) => {
   const body = itemZod.parse(req.body);
   const doc = await ownPaid(req);
+  if (body.recyclingCenter && !(await RecyclingCenter.exists({ name: body.recyclingCenter, isActive: true })))
+    throw fail("Recycling center সক্রিয় নয়");
   const item = doc.items.id(req.params.itemId);
   if (!item) throw fail("Item not found", 404);
 
