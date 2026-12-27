@@ -20,7 +20,7 @@ export const getAllRequests = asyncHandler(async (req: any, res: any) => {
     ];
 
   const [data, total] = await Promise.all([
-    CollectionRequest.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
+    CollectionRequest.find(filter).sort({ createdAt: req.query.sort === "oldest" ? 1 : -1 }).skip(skip).limit(limit),
     CollectionRequest.countDocuments(filter),
   ]);
   res.json({

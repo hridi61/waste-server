@@ -27,7 +27,7 @@ export const getOperators = asyncHandler(async (req: any, res: any) => {
     ];
 
   const [data, total] = await Promise.all([
-    User.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+    User.find(filter).sort((req.query.sort === "name" ? { name: 1 } : { createdAt: -1 }) as any).skip(skip).limit(limit).lean(),
     User.countDocuments(filter),
   ]);
   res.json({
