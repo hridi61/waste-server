@@ -17,6 +17,7 @@ const createZod = z.object({
         categoryId: z.string().min(1),
         estimatedWeight: z.number().min(0.1, "Weight কমপক্ষে 0.1 kg"),
         description: z.string().optional(),
+        imageUrl: z.string().url().startsWith("https://res.cloudinary.com/").optional(),
       })
     )
     .min(1, "কমপক্ষে একটি category বেছে নিন"),
@@ -62,6 +63,7 @@ export const createRequest = asyncHandler(async (req: any, res: any) => {
       unitPrice: cat.pricePerKg, // DB থেকে, frontend থেকে নয়
       estimatedWeight: it.estimatedWeight,
       description: it.description,
+      image: it.imageUrl ? { url: it.imageUrl } : undefined,
     });
   }
 

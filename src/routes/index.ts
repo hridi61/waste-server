@@ -10,7 +10,10 @@ import statsRoutes from "./stats.routes";
 import aiRoutes from "./ai.routes";
 import notificationRoutes from "./notification.routes";
 
+import uploadRoutes from "./upload.routes";
+
 const router = Router();
+router.use("/uploads", uploadRoutes);
 router.use("/categories", categoryRoutes);
 router.use("/areas", areaRoutes);
 router.use("/operators", operatorRoutes);
