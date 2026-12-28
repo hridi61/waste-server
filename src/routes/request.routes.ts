@@ -10,6 +10,7 @@ import {
   getAllRequests,
   approveRequest,
   rejectRequest,
+  cancelByAdmin,
 } from "../controllers/adminRequest.controller";
 
 const router = Router();
@@ -21,6 +22,7 @@ router.get("/", requireRole("admin"), getAllRequests);
 router.patch("/:id/cancel", requireRole("customer"), cancelRequest);
 router.patch("/:id/approve", requireRole("admin"), approveRequest);
 router.patch("/:id/reject", requireRole("admin"), rejectRequest);
+router.patch("/:id/admin-cancel", requireRole("admin"), cancelByAdmin);
 router.get("/:id", getRequest);
 
 export default router;

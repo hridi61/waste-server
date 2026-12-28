@@ -54,8 +54,8 @@ const markPaid = async (session: any) => {
 export const createSession = asyncHandler(async (req: any, res: any) => {
   const doc = await ownRequest(req.body.requestId, req.user.id);
   if (doc.status !== "AWAITING_PAYMENT") throw fail("এই request-এ এখন payment করা যাবে না");
-    // Stripe-এর ন্যূনতম সীমা প্রায় ৫০ সেন্ট (≈ ৳৬৪), তাই ৳১০০ নির্ধারণ করা হলো
-  if (doc.finalFee < 100)
+    // Stripe-এর ন্যূনতম সীমা প্রায় ৫০ সেন্ট (≈ ৳৬৪), তাই ৳৭০ নির্ধারণ করা হলো
+  if (doc.finalFee < 70)
     throw fail(
       "সর্বনিম্ন পেমেন্ট ৳১০০। এই request-এর fee এর চেয়ে কম, তাই অনলাইনে পরিশোধ করা যাচ্ছে না। অনুগ্রহ করে অ্যাডমিনের সাথে যোগাযোগ করুন।"
     );

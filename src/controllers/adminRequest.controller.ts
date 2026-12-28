@@ -97,3 +97,20 @@ export const rejectRequest = asyncHandler(async (req: any, res: any) => {
 
   res.json({ success: true, data: doc });
 });
+export const cancelByAdmin = asyncHandler(async (req: any, res: any) => {
+  const doc: any = await CollectionRequest.findById(req.params.id);
+  if (!doc) throw fail("Request not found", 404);
+  if (!["REQUESTED", "APPROVED", "SCHEDULED"].includes(doc.status))
+    throw fail("Collection শুরু হয়ে গেছে, cancel করা যাবে না");
+  doc.status = "CANCELLED";
+  doc.timeline.push({ status: "CANCELLED", note: "Cancelled by admin" });
+  await doc.save();
+  await Notification.create({
+    userId: doc.customerId,
+    title: "Request cancelled",
+    message: doc.requestNo + " was cancelled by admin",
+    type: "CANCELLED",
+    link: "/dashboard/requests/" + doc._id,
+  });
+  res.json({ success: true, data: doc });
+});
